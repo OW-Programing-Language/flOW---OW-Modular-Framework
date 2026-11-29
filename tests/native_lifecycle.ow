@@ -1,0 +1,39 @@
+import "../src/native/Flow.ow"
+
+main:
+  set graph: flow_native_graph()
+  set names: array(33,"")
+  set ui: flow_native_register(graph,names,"ui")
+  set gfx: flow_native_register(graph,names,"graphics")
+  set engine: flow_native_register(graph,names,"engine")
+  if: flow_native_require(graph,names,"ui","graphics") != 1
+    return: 1
+  if: flow_native_require(graph,names,"engine","graphics") != 1
+    return: 1
+  if: flow_native_require(graph,names,"ui","missing") != 0
+    return: 1
+  set plan: flow_native_plan(graph)
+  if: plan[1] != gfx
+    return: 1
+  if: plan[2] != ui
+    return: 1
+  if: plan[3] != engine
+    return: 1
+  set life: flow_native_lifecycle()
+  call: flow_native_begin(life,plan)
+  call: flow_native_started(life,plan,gfx,0)
+  call: flow_native_started(life,plan,ui,0)
+  call: flow_native_started(life,plan,engine,0-1)
+  if: flow_native_next_stop(life,plan) != ui
+    return: 1
+  call: flow_native_stopped(life,plan,ui)
+  if: flow_native_next_stop(life,plan) != gfx
+    return: 1
+  call: flow_native_stopped(life,plan,gfx)
+  if: life[0] != 6
+    return: 1
+  call: flow_native_require(graph,names,"graphics","engine")
+  set cycle: flow_native_plan(graph)
+  if: len(cycle) != 0
+    return: 1
+  print: "PASS: native flOW order, rollback and cycle rejection"
