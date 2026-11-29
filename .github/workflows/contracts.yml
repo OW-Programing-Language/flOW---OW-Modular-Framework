@@ -24,7 +24,7 @@ jobs:
           # Includes PRs #29–#35: native modules, first-class packages,
           # implementation include, static LLVM and sealed lexical nesting.
           # Pin the exact tested commit for reproducibility; update intentionally.
-          ref: e5eb3a10600ffa27ceb4f5c8f3b7312e180464da
+          ref: b1a5078e4a8fa6ca8837dcb3411974b834c68667
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
