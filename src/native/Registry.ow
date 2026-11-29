@@ -1,0 +1,39 @@
+# Names store IDs 1..32; graph[0] is the service count.
+# graph[1..1024] is a row-major requirement matrix.
+fn flow_native_graph() -> array:
+  return: array(1025,0)
+
+fn flow_native_lookup(graph array,names string_array,name string) -> int:
+  set i int: 1
+  while: i <= graph[0]
+    if: names[i] == name
+      return: i
+    set i: i+1
+  return: 0
+
+fn flow_native_register(graph array,names string_array,name string) -> int:
+  if: name == ""
+    return: 0
+  if: graph[0] >= 32
+    return: 0
+  if: flow_native_lookup(graph,names,name) != 0
+    return: 0
+  set id int: graph[0]+1
+  set names[id]: name
+  set graph[0]: id
+  return: id
+
+fn flow_native_edge(consumer int,provider int) -> int:
+  return: 1+(consumer-1)*32+(provider-1)
+
+fn flow_native_require(graph array,names string_array,consumer string,provider string) -> int:
+  set c int: flow_native_lookup(graph,names,consumer)
+  set p int: flow_native_lookup(graph,names,provider)
+  if: c == 0
+    return: 0
+  if: p == 0
+    return: 0
+  if: c == p
+    return: 0
+  set graph[flow_native_edge(c,p)]: 1
+  return: 1
