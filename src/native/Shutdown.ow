@@ -1,0 +1,31 @@
+import "Lifecycle.ow"
+
+fn flow_native_shutdown(life array) -> int:
+  if: life[0] != 2
+    return: 0
+  set life[0]: 3
+  if: life[1] == 0
+    set life[0]: 5
+  return: 1
+
+fn flow_native_next_stop(life array,plan array) -> int:
+  if: life[0] < 3
+    return: 0
+  if: life[0] > 4
+    return: 0
+  if: life[1] == 0
+    return: 0
+  return: plan[life[1]]
+
+fn flow_native_stopped(life array,plan array,id int) -> int:
+  if: id < 1
+    return: 0
+  if: id != flow_native_next_stop(life,plan)
+    return: 0
+  set life[1]: life[1]-1
+  if: life[1] == 0
+    if: life[0] == 4
+      set life[0]: 6
+    else:
+      set life[0]: 5
+  return: 1

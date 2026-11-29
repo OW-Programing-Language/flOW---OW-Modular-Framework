@@ -1,0 +1,31 @@
+name: flOW native lifecycle
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: flow
+      - uses: actions/checkout@v4
+        with:
+          repository: OW-Programing-Language/ow-lang
+          ref: b1a5078e4a8fa6ca8837dcb3411974b834c68667
+          path: ow-lang
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - run: mvn -B -q -f ow-lang/pom.xml -DskipTests package
+      - name: Native executable and lifecycle assertions
+        working-directory: flow
+        run: |
+          mkdir -p target
+          java -jar ../ow-lang/target/OwIDE.jar llvm tests/native_lifecycle.ow target/native.ll
+          clang -fsanitize=address,undefined target/native.ll -o target/native
+          ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 ./target/native | tee target/native.log
+          grep -F 'PASS: native flOW' target/native.log

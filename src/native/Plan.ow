@@ -1,0 +1,33 @@
+import "Registry.ow"
+
+fn flow_native_ready(graph array,started array,id int) -> int:
+  if: started[id] == 1
+    return: 0
+  set provider int: 1
+  while: provider <= graph[0]
+    if: graph[flow_native_edge(id,provider)] == 1
+      if: started[provider] == 0
+        return: 0
+    set provider: provider+1
+  return: 1
+
+# Empty array indicates a cycle. Otherwise result[0] is the number of IDs.
+fn flow_native_plan(graph array) -> array:
+  set result: array(graph[0]+1,0)
+  set started: array(33,0)
+  set count int: 0
+  while: count < graph[0]
+    set chosen int: 0
+    set id int: 1
+    while: id <= graph[0]
+      if: chosen == 0
+        if: flow_native_ready(graph,started,id) == 1
+          set chosen: id
+      set id: id+1
+    if: chosen == 0
+      return: array(0,0)
+    set count: count+1
+    set result[count]: chosen
+    set started[chosen]: 1
+  set result[0]: count
+  return: result

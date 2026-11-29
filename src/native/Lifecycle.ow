@@ -1,0 +1,35 @@
+# Lifecycle [phase,startedCount]; 0 idle, 1 starting, 2 running,
+# 3 stopping, 4 rolling back, 5 stopped, 6 failed.
+fn flow_native_lifecycle() -> array:
+  return: [0,0]
+
+fn flow_native_begin(life array,plan array) -> int:
+  if: life[0] != 0
+    return: 0
+  if: len(plan) == 0
+    set life[0]: 6
+    return: 0
+  set life[0]: 1
+  if: plan[0] == 0
+    set life[0]: 2
+  return: 1
+
+fn flow_native_next_start(life array,plan array) -> int:
+  if: life[0] != 1
+    return: 0
+  return: plan[life[1]+1]
+
+fn flow_native_started(life array,plan array,id int,result int) -> int:
+  if: id < 1
+    return: 0
+  if: id != flow_native_next_start(life,plan)
+    return: 0
+  if: result < 0
+    set life[0]: 4
+    if: life[1] == 0
+      set life[0]: 6
+    return: 1
+  set life[1]: life[1]+1
+  if: life[1] == plan[0]
+    set life[0]: 2
+  return: 1
