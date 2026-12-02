@@ -1,0 +1,25 @@
+import "../src/native/Flow.ow"
+
+main:
+  set graph: flow_native_graph()
+  set names: array(33,"")
+  set contracts: flow_native_contracts()
+  set bot: flow_native_register_as(graph,names,contracts,"bot",1)
+  set rest: flow_native_register_as(graph,names,contracts,"rest",2)
+  set db: flow_native_register_as(graph,names,contracts,"db",3)
+  call: flow_native_require(graph,names,"bot","rest")
+  set plan: flow_native_plan(graph)
+  set life: flow_native_lifecycle()
+  call: flow_native_begin(life,plan)
+  if: flow_native_inject(graph,names,contracts,plan,life,bot,"rest",2) != 0
+    return: 1
+  call: flow_native_started(life,plan,rest,0)
+  if: flow_native_inject(graph,names,contracts,plan,life,bot,"rest",2) != rest
+    return: 1
+  if: flow_native_inject(graph,names,contracts,plan,life,bot,"rest",3) != 0
+    return: 1
+  call: flow_native_started(life,plan,bot,0)
+  call: flow_native_started(life,plan,db,0)
+  if: flow_native_inject(graph,names,contracts,plan,life,bot,"db",3) != 0
+    return: 1
+  print: "PASS: native flOW injection"
